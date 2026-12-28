@@ -20,7 +20,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Create archive of current website source
+      - name: Create archive of tracked repository files
         id: archive
         shell: bash
         run: |
@@ -29,10 +29,8 @@ jobs:
           PREFIX="DigiCore-Webpage_${STAMP}"
           ZIP_PATH="$RUNNER_TEMP/${PREFIX}.zip"
 
-          # Archive tracked files only; exclude historical snapshots to prevent
-          # recursive growth. The repository contains public website source only.
+          # Exclude historical Legecy snapshots to prevent recursive archive growth.
           git ls-files | grep -v '^Legecy/' | zip "$ZIP_PATH" -@
-
           (
             cd "$RUNNER_TEMP"
             sha256sum "${PREFIX}.zip" > "${PREFIX}.zip.sha256"
@@ -54,8 +52,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Send backup to private Telegram channel
-        if: ${{ secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHANNEL_ID != '' }}
+      - name: Send backup to Telegram when configured
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
@@ -66,12 +63,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [[ -z "${TELEGRAM_BOT_TOKEN}" || -z "${TELEGRAM_CHANNEL_ID}" ]]; then
+            echo "Telegram delivery skipped; configure TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL_ID repository secrets."
+            exit 0
+          fi
+
           curl --fail-with-body --silent --show-error --retry 2 \
             -F "chat_id=${TELEGRAM_CHANNEL_ID}" \
             -F "document=@${BACKUP_PATH};filename=${BACKUP_NAME}" \
             -F "caption=DigiCore daily backup | ${BACKUP_STAMP} Tehran | commit ${COMMIT_SHORT}" \
             "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument"
-
-      - name: Report Telegram configuration
-        if: ${{ secrets.TELEGRAM_BOT_TOKEN == '' || secrets.TELEGRAM_CHANNEL_ID == '' }}
-        run: echo "Telegram delivery skipped; configure TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL_ID repository secrets to enable it."
