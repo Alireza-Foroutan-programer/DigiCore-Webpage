@@ -62,12 +62,13 @@ jobs:
 
           REQUEST_PATH="$RUNNER_TEMP/drive-request.json"
           RESPONSE_PATH="$RUNNER_TEMP/drive-response.json"
-          ZIP_BASE64="$(base64 -w 0 "$BACKUP_PATH")"
+          BASE64_PATH="$RUNNER_TEMP/backup.zip.base64"
+          base64 -w 0 "$BACKUP_PATH" > "$BASE64_PATH"
 
           jq -n \
             --arg secret "$APPS_SCRIPT_SECRET" \
             --arg fileName "$BACKUP_NAME" \
-            --arg fileBase64 "$ZIP_BASE64" \
+            --rawfile fileBase64 "$BASE64_PATH" \
             --arg sha256 "$EXPECTED_SHA256" \
             --arg commitSha "$COMMIT_SHA" \
             --arg timestamp "$BACKUP_STAMP" \
