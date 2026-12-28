@@ -1,0 +1,77 @@
+name: Daily repository backup
+
+on:
+  schedule:
+    # 00:00 Asia/Tehran (UTC+03:30)
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-repository-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Create archive of current website source
+        id: archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAMP="$(TZ=Asia/Tehran date +'%Y-%m-%d_%H-%M-%S')"
+          PREFIX="DigiCore-Webpage_${STAMP}"
+          ZIP_PATH="$RUNNER_TEMP/${PREFIX}.zip"
+
+          # Archive tracked files only; exclude historical snapshots to prevent
+          # recursive growth. The repository contains public website source only.
+          git ls-files | grep -v '^Legecy/' | zip "$ZIP_PATH" -@
+
+          (
+            cd "$RUNNER_TEMP"
+            sha256sum "${PREFIX}.zip" > "${PREFIX}.zip.sha256"
+          )
+
+          echo "zip_path=$ZIP_PATH" >> "$GITHUB_OUTPUT"
+          echo "zip_name=${PREFIX}.zip" >> "$GITHUB_OUTPUT"
+          echo "checksum_path=$ZIP_PATH.sha256" >> "$GITHUB_OUTPUT"
+          echo "stamp=$STAMP" >> "$GITHUB_OUTPUT"
+          echo "commit_short=${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DigiCore-Webpage-backup-${{ steps.archive.outputs.stamp }}
+          path: |
+            ${{ steps.archive.outputs.zip_path }}
+            ${{ steps.archive.outputs.checksum_path }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Send backup to private Telegram channel
+        if: ${{ secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHANNEL_ID != '' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          BACKUP_PATH: ${{ steps.archive.outputs.zip_path }}
+          BACKUP_NAME: ${{ steps.archive.outputs.zip_name }}
+          BACKUP_STAMP: ${{ steps.archive.outputs.stamp }}
+          COMMIT_SHORT: ${{ steps.archive.outputs.commit_short }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail-with-body --silent --show-error --retry 2 \
+            -F "chat_id=${TELEGRAM_CHANNEL_ID}" \
+            -F "document=@${BACKUP_PATH};filename=${BACKUP_NAME}" \
+            -F "caption=DigiCore daily backup | ${BACKUP_STAMP} Tehran | commit ${COMMIT_SHORT}" \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument"
+
+      - name: Report Telegram configuration
+        if: ${{ secrets.TELEGRAM_BOT_TOKEN == '' || secrets.TELEGRAM_CHANNEL_ID == '' }}
+        run: echo "Telegram delivery skipped; configure TELEGRAM_BOT_TOKEN and TELEGRAM_CHANNEL_ID repository secrets to enable it."
