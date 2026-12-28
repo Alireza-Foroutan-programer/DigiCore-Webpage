@@ -1551,3 +1551,44 @@ body > #siteMenuOverlay {
     row-gap: 20px;
   }
 }
+
+
+/* Desktop Persian contact section: match the compact inline-link layout used by English. */
+@media screen and (min-width: 851px) {
+  html[lang="fa"] body .page-shell main #contact .contact-methods,
+  html[dir="rtl"] body .page-shell main #contact .contact-methods {
+    display: flex !important;
+    grid-template-columns: none !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 25px !important;
+    width: auto !important;
+    margin: 0 !important;
+  }
+
+  html[lang="fa"] body .page-shell main #contact .contact-item,
+  html[dir="rtl"] body .page-shell main #contact .contact-item {
+    display: inline-flex !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex-direction: row-reverse !important;
+    gap: 9px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    text-align: right !important;
+    white-space: nowrap !important;
+  }
+
+  html[lang="fa"] body .page-shell main #contact .contact-item:hover,
+  html[dir="rtl"] body .page-shell main #contact .contact-item:hover {
+    border: 0 !important;
+    background: transparent !important;
+    transform: none !important;
+  }
+}
