@@ -207,7 +207,7 @@ def main():
       const hasVisibleChild = [...item.querySelectorAll('li')].some(child => !child.hidden);
       item.hidden = !!query && !hasVisibleChild && !(item.dataset.path || '').toLowerCase().includes(query);
       if (query && !item.hidden && item.querySelector('summary')) item.querySelector('details').open = true;
-    }
+    }}
     empty.hidden = visibleFiles !== 0;
   }}
   filter.addEventListener('input', applyFilter);
