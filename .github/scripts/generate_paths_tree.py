@@ -192,24 +192,24 @@ def main():
   const filter = document.getElementById('filter');
   const items = [...document.querySelectorAll('.tree-panel li')];
   const empty = document.getElementById('empty');
-  function applyFilter() {
+  function applyFilter() {{
     const query = filter.value.trim().toLowerCase();
     let visibleFiles = 0;
-    for (const item of items) {
+    for (const item of items) {{
       const isFile = item.classList.contains('file');
       const match = !query || (item.dataset.path || '').toLowerCase().includes(query);
-      if (isFile) {
+      if (isFile) {{
         item.hidden = !match;
         if (match) visibleFiles++;
-      }
-    }
-    for (const item of [...items].filter(x => x.classList.contains('directory')).reverse()) {
+      }}
+    }}
+    for (const item of [...items].filter(x => x.classList.contains('directory')).reverse()) {{
       const hasVisibleChild = [...item.querySelectorAll('li')].some(child => !child.hidden);
       item.hidden = !!query && !hasVisibleChild && !(item.dataset.path || '').toLowerCase().includes(query);
       if (query && !item.hidden && item.querySelector('summary')) item.querySelector('details').open = true;
-    }
+    }}
     empty.hidden = visibleFiles !== 0;
-  }
+  }}
   filter.addEventListener('input', applyFilter);
   document.getElementById('expand').addEventListener('click', () => document.querySelectorAll('details').forEach(x => x.open = true));
   document.getElementById('collapse').addEventListener('click', () => document.querySelectorAll('details').forEach(x => x.open = false));
