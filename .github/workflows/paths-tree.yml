@@ -21,6 +21,9 @@ jobs:
         with:
           ref: main
 
+      - name: Validate Paths tree generator syntax
+        run: python3 -m py_compile .github/scripts/generate_paths_tree.py
+
       - name: Generate Paths tree.html from tracked repository paths
         run: python3 .github/scripts/generate_paths_tree.py
 
