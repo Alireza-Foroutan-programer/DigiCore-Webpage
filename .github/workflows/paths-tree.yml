@@ -3,6 +3,8 @@ name: Update Paths tree
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -19,7 +21,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event.pull_request.head.ref || 'main' }}
 
       - name: Validate Paths tree generator syntax
         run: python3 -m py_compile .github/scripts/generate_paths_tree.py
@@ -28,6 +30,7 @@ jobs:
         run: python3 .github/scripts/generate_paths_tree.py
 
       - name: Commit the tree only when its structure changed
+        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
