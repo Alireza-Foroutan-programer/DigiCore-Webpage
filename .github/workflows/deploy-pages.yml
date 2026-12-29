@@ -24,13 +24,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Build public website output
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf dist
+          mkdir -p dist/assets
+          cp index.html store.html style.css script.js menu.js store.js dist/
+          cp -R assets/. dist/assets/
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
       - name: Upload website files
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: dist
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Deploy website
