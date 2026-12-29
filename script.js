@@ -462,6 +462,23 @@ themeButton.addEventListener('click',()=>animateTheme(root.dataset.theme==='ligh
   }
  });
 })();
+/* Smooth in-page navigation for the Contact island.
+   Cross-page links keep their native navigation and existing page-load animation. */
+(function initContactIslandScroll(){
+ const contactLink=document.querySelector('.nav-island .nav-link[data-nav-key="navContact"]');
+ const contactSection=document.getElementById('contact');
+ if(!contactLink||!contactSection)return;
+ contactLink.addEventListener('click',event=>{
+  const target=new URL(contactLink.href,window.location.href);
+  const sameDocument=target.origin===window.location.origin&&target.pathname===window.location.pathname;
+  if(!sameDocument)return;
+  event.preventDefault();
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(window.location.hash!=='#contact')history.pushState(null,'','#contact');
+  contactSection.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
+  contactLink.blur();
+ });
+})();
 /* Active state for the floating navigation island */
 (function initIslandNavigation(){
  const links=[...document.querySelectorAll('.nav-island .nav-link')];
