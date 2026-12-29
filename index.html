@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=fa-contact-desktop-1">
+  <link rel="stylesheet" href="style.css?v=store-shell-1">
   <script>
 try {
   const savedTheme = localStorage.getItem('digicore-theme');
@@ -68,6 +68,10 @@ try {
           <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H10l-5.5 3v-3H4z"/><path d="M8 10h8M8 13.5h5"/></svg>
           <span data-i18n="navContact">Connect</span>
         </a>
+        <a class="nav-link" href="store.html" data-nav-key="navStore">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.2 12H5.2L4 8Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg>
+          <span data-i18n="navStore">Store</span>
+        </a>
       </nav>
       <div class="toolbar">
         <button class="icon-button" id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42"/><circle cx="12" cy="12" r="4"/></svg></button>
@@ -121,7 +125,25 @@ try {
           <article class="tile" data-search="visual design art"><div class="tile-image"><img src="assets/images/03-visual-inspiration.svg" alt="DigiCore original illustration" loading="lazy" decoding="async"><span class="tile-number">03</span></div><div class="tile-content"><div class="tile-tag" data-i18n="tagVisual">VISUAL NOTES</div><h3 data-i18n="tile3Title">Visual inspiration</h3><p data-i18n="tileText">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vitae.</p><a href="#contact" class="tile-link" aria-label="Explore visual inspiration">↗</a></div></article>
           <article class="tile" data-search="learning research ideas"><div class="tile-image"><img src="assets/images/04-learning.svg" alt="DigiCore original illustration" loading="lazy" decoding="async"><span class="tile-number">04</span></div><div class="tile-content"><div class="tile-tag" data-i18n="tagLearning">LEARNING</div><h3 data-i18n="tile4Title">Always learning</h3><p data-i18n="tileText">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vitae.</p><a href="#contact" class="tile-link" aria-label="Explore learning">↗</a></div></article>
           <article class="tile" data-search="creative process ideas"><div class="tile-image"><img src="assets/images/05-creative-process.svg" alt="DigiCore original illustration" loading="lazy" decoding="async"><span class="tile-number">05</span></div><div class="tile-content"><div class="tile-tag" data-i18n="tagProcess">PROCESS</div><h3 data-i18n="tile5Title">The creative process</h3><p data-i18n="tileText">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vitae.</p><a href="#contact" class="tile-link" aria-label="Explore creative process">↗</a></div></article>
-          <article class="tile" data-search="future possibilities"><div class="tile-image"><img src="assets/images/06-beyond-screen.svg" alt="DigiCore original illustration" loading="lazy" decoding="async"><span class="tile-number">06</span></div><div class="tile-content"><div class="tile-tag" data-i18n="tagBeyond">BEYOND</div><h3 data-i18n="tile6Title">Beyond the screen</h3><p data-i18n="tileText">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc vitae.</p><a href="#contact" class="tile-link" aria-label="Explore beyond the screen">↗</a></div></article>
+          <article class="tile store-tile" data-search="store shop products">
+            <a class="store-tile-link" href="store.html" aria-label="Open DigiCore Store" data-i18n-aria="storeCardLinkLabel">
+              <div class="tile-image store-tile-image">
+                <svg class="store-tile-icon" viewBox="0 0 96 96" role="img" aria-label="Store icon">
+                  <path d="M20 38h56l-4 42H24l-4-42Z"/>
+                  <path d="M32 39V29a16 16 0 0 1 32 0v10"/>
+                  <path d="M37 55c3 5 7 7 11 7s8-2 11-7"/>
+                  <path d="M48 13v7m-3.5-3.5h7"/>
+                </svg>
+                <span class="tile-number">06</span>
+              </div>
+              <div class="tile-content">
+                <div class="tile-tag" data-i18n="tagStore">STORE</div>
+                <h3 data-i18n="tile6Title">DigiCore Store</h3>
+                <p data-i18n="tile6Text">A dedicated space for curated digital and creative products.</p>
+                <span class="tile-link" aria-hidden="true">↗</span>
+              </div>
+            </a>
+          </article>
         </div>
         <p class="empty-state" id="emptyState" hidden data-i18n="noResults">No matching cards found.</p>
         <section class="contact-section" id="contact" aria-labelledby="contactTitle">
@@ -184,12 +206,16 @@ try {
       <nav class="site-menu-links" aria-label="Site menu navigation">
         <a class="site-menu-home" id="siteMenuHomeLink" href="#top">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-          <span>Home</span>
+          <span data-i18n="navHome">Home</span>
+        </a>
+        <a class="site-menu-home" href="store.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.2 12H5.2L4 8Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg>
+          <span data-i18n="navStore">Store</span>
         </a>
       </nav>
     </section>
   </div>
-  <script src="script.js?v=hero-canvas-anchor-1"></script>
-  <script src="menu.js?v=site-menu-9"></script>
+  <script src="script.js?v=store-shell-1"></script>
+  <script src="menu.js?v=site-menu-store-1"></script>
 </body>
 </html>
