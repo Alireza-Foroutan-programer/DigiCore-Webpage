@@ -1661,8 +1661,8 @@ body > #storeSearchOverlay { position:fixed;inset:0;z-index:2147483200;display:g
 
 /* Store page floating search island and first-visit reveal */
 .store-search-island {
-  position:fixed !important; z-index:1000; bottom:max(26px,env(safe-area-inset-bottom));
-  inset-inline-start:26px; inset-inline-end:auto; left:auto; right:auto; transform:none !important;
+  position:fixed !important; z-index:1000; bottom:max(34px,env(safe-area-inset-bottom));
+  inset-inline-start:34px; inset-inline-end:auto; left:auto; right:auto; transform:none !important;
   display:flex; align-items:center; gap:0; width:54px; height:54px; padding:6px;
   overflow:hidden; border:1px solid var(--island-border); border-radius:28px;
   color:var(--text); background:var(--island-surface); box-shadow:var(--island-shadow);
@@ -1704,7 +1704,7 @@ body > #storeSearchOverlay { position:fixed;inset:0;z-index:2147483200;display:g
 .store-search-form button { min-height:40px;padding:0 15px;border:0;border-radius:11px;background:var(--teal);color:white;font:inherit;font-size:12px;font-weight:700;cursor:pointer; }
 .store-search-note { min-height:42px;margin:14px 0 0;color:var(--muted);font-size:12px;line-height:1.8; }
 @media(max-width:850px) {
-  .store-search-island { bottom:max(20px,env(safe-area-inset-bottom));inset-inline-start:18px;inset-inline-end:auto;left:auto;right:auto; }
+  .store-search-island { bottom:max(30px,env(safe-area-inset-bottom));inset-inline-start:28px;inset-inline-end:auto;left:auto;right:auto; }
   html[dir="rtl"] .store-search-island { flex-direction:row-reverse; }
   .store-page .topbar { padding-inline:12px !important;gap:8px !important; }
   .store-page .brand-island { min-height:58px; }
