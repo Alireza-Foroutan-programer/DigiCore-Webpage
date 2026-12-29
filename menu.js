@@ -139,6 +139,15 @@
   closeButton.addEventListener('click', () => closeMenu(false));
   backdrop.addEventListener('click', () => closeMenu(false));
   homeLink.addEventListener('click', (event) => {
+    const target = new URL(homeLink.href, window.location.href);
+    const current = new URL(window.location.href);
+    if (target.pathname !== current.pathname) {
+      event.preventDefault();
+      closeMenu(false, false);
+      const delay = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : (openedOnMobile ? 440 : 360);
+      window.setTimeout(() => window.location.assign(target.href), delay);
+      return;
+    }
     event.preventDefault();
     closeMenu(true, false);
   });
