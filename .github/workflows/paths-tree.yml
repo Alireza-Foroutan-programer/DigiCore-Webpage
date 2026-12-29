@@ -8,20 +8,35 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: paths-tree-update
   cancel-in-progress: false
 
 jobs:
-  generate:
+  validate:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
+      - name: Check out pull request
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.ref || 'main' }}
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Validate Paths tree generator syntax
+        run: python3 -m py_compile .github/scripts/generate_paths_tree.py
+
+  update:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out trusted main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Validate Paths tree generator syntax
         run: python3 -m py_compile .github/scripts/generate_paths_tree.py
@@ -30,7 +45,6 @@ jobs:
         run: python3 .github/scripts/generate_paths_tree.py
 
       - name: Commit refreshed Paths tree without triggering a workflow loop
-        if: github.event_name != 'pull_request'
         shell: bash
         run: |
           set -euo pipefail
