@@ -43,8 +43,9 @@
   const note=document.getElementById('storeSearchNote');
   const languageButton=document.getElementById('storeLanguageToggle');
   const themeButton=document.getElementById('storeThemeToggle');
-  let language=localStorage.getItem('digicore-language');
-  if(language!=='fa'&&language!=='en') language='en';
+  const savedLanguage=localStorage.getItem('digicore-language');
+  const hasSavedLanguage=savedLanguage==='fa'||savedLanguage==='en';
+  let language=hasSavedLanguage?savedLanguage:'en';
 
   function applyLanguage(next,persist=true){
     language=next;root.lang=next;root.dir=next==='fa'?'rtl':'ltr';
@@ -84,7 +85,7 @@
     const theme=root.dataset.theme||localStorage.getItem('digicore-theme')||'dark';
     root.dataset.theme=theme;
   }
-  if(language!=='fa'&&language!=='en'){
+  if(!hasSavedLanguage){
     const initial=window.__digicoreInitialCountryPromise;
     if(initial){
       initial.then(country=>{
@@ -95,5 +96,8 @@
       });
     }else if((navigator.language||'').toLowerCase().startsWith('fa')) language='fa';
   }
+  const savedTheme=localStorage.getItem('digicore-theme');
+  if(savedTheme==='light'||savedTheme==='dark') root.dataset.theme=savedTheme;
+  else root.dataset.theme=(new Date().getHours()>=7&&new Date().getHours()<19)?'light':'dark';
   applyLanguage(language,false);
 })();
