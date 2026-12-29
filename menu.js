@@ -7,6 +7,7 @@
   const closeButton = document.getElementById('siteMenuCloseButton');
   const backdrop = document.getElementById('siteMenuBackdrop');
   const homeLink = document.getElementById('siteMenuHomeLink');
+  const menuLinks = Array.from(dialog?.querySelectorAll('.site-menu-links a') || []);
   if (!overlay || !dialog || !openButton || !closeButton || !backdrop || !homeLink) return;
 
   const mobileQuery = window.matchMedia('(max-width: 850px)');
@@ -152,7 +153,7 @@
     }
 
     if (openedOnMobile && event.key === 'Tab') {
-      const focusable = [closeButton, homeLink];
+      const focusable = [closeButton, ...menuLinks];
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) {
