@@ -2,12 +2,11 @@ name: Daily repository backup
 
 on:
   schedule:
-    # 00:00 Asia/Tehran (UTC+03:30)
-    - cron: "30 20 * * *"
+    - cron: "30 20 * * *" # 00:00 Asia/Tehran
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: daily-repository-backup
@@ -29,11 +28,8 @@ jobs:
           COMMIT_SHORT="${GITHUB_SHA:0:7}"
           ZIP_NAME="DigiCore-Webpage_${STAMP}_${COMMIT_SHORT}.zip"
           ZIP_PATH="$RUNNER_TEMP/$ZIP_NAME"
-
-          # git archive includes every tracked path, including all Legecy snapshots.
           git archive --format=zip --output="$ZIP_PATH" "$GITHUB_SHA"
           test -s "$ZIP_PATH"
-
           SHA256="$(sha256sum "$ZIP_PATH" | awk '{print $1}')"
           echo "zip_path=$ZIP_PATH" >> "$GITHUB_OUTPUT"
           echo "zip_name=$ZIP_NAME" >> "$GITHUB_OUTPUT"
@@ -54,17 +50,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
           if [[ -z "$APPS_SCRIPT_URL" || -z "$APPS_SCRIPT_SECRET" ]]; then
             echo "::error::APPS_SCRIPT_URL and APPS_SCRIPT_SECRET repository secrets must both be configured."
             exit 1
           fi
-
           REQUEST_PATH="$RUNNER_TEMP/drive-request.json"
           RESPONSE_PATH="$RUNNER_TEMP/drive-response.json"
           BASE64_PATH="$RUNNER_TEMP/backup.zip.base64"
           base64 -w 0 "$BACKUP_PATH" > "$BASE64_PATH"
-
           jq -n \
             --arg secret "$APPS_SCRIPT_SECRET" \
             --arg fileName "$BACKUP_NAME" \
@@ -74,28 +67,42 @@ jobs:
             --arg timestamp "$BACKUP_STAMP" \
             '{secret:$secret,fileName:$fileName,fileBase64:$fileBase64,sha256:$sha256,commitSha:$commitSha,timestamp:$timestamp}' \
             > "$REQUEST_PATH"
-
-          # Apps Script ContentService redirects its response; -L follows that redirect.
           curl --location --silent --show-error --fail-with-body \
             --connect-timeout 20 --max-time 180 \
             -H "Content-Type: application/json" \
             --data-binary @"$REQUEST_PATH" \
             "$APPS_SCRIPT_URL" \
             --output "$RESPONSE_PATH"
-
-          if ! jq -e \
-            --arg expected "$EXPECTED_SHA256" \
-            --arg name "$BACKUP_NAME" \
+          if ! jq -e --arg expected "$EXPECTED_SHA256" --arg name "$BACKUP_NAME" \
             '.success == true and .fileName == $name and ((.sha256 | ascii_downcase) == ($expected | ascii_downcase))' \
             "$RESPONSE_PATH" >/dev/null; then
             echo "::error::Google Drive did not confirm the expected file and SHA-256 checksum."
             jq '{success,error,fileName,sha256}' "$RESPONSE_PATH" || true
             exit 1
           fi
-
           echo "Google Drive backup verified: $BACKUP_NAME"
           echo "Archive size: $(stat -c '%s' "$BACKUP_PATH") bytes"
           echo "SHA-256: $EXPECTED_SHA256"
+
+      - name: Retain the newest 10 Legecy snapshots
+        run: python3 .github/scripts/retain_legacy_backups.py
+
+      - name: Refresh Paths tree after retention
+        run: python3 .github/scripts/generate_paths_tree.py
+
+      - name: Commit retention and Paths tree update
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet; then
+            echo "No retention or Paths tree changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- Legecy "Paths tree.html"
+          git commit -m "Retain latest 10 Legecy backups [skip ci]"
+          git push origin HEAD:main
 
       - name: Send backup to Telegram when configured
         env:
@@ -112,7 +119,6 @@ jobs:
             echo "Telegram delivery skipped; optional Telegram secrets are not configured."
             exit 0
           fi
-
           curl --fail-with-body --silent --show-error --retry 2 \
             -F "chat_id=${TELEGRAM_CHANNEL_ID}" \
             -F "document=@${BACKUP_PATH};filename=${BACKUP_NAME}" \
