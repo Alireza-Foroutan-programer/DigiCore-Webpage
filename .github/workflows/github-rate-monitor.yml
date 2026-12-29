@@ -2,7 +2,7 @@ name: GitHub API rate limit monitor
 
 on:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -63,7 +63,7 @@ jobs:
           jq -e '.resources and .resources.core and .resources.search and .resources.graphql' \\
             "$RESPONSE_FILE" >/dev/null
 
-          for resource in core search graphql; do
+          for resource in core graphql search; do
             limit="$(jq -r --arg r "$resource" '.resources[$r].limit' "$RESPONSE_FILE")"
             remaining="$(jq -r --arg r "$resource" '.resources[$r].remaining' "$RESPONSE_FILE")"
             reset="$(jq -r --arg r "$resource" '.resources[$r].reset' "$RESPONSE_FILE")"
@@ -73,10 +73,25 @@ jobs:
             fi
 
             percent=$(( remaining * 100 / limit ))
-            last_alerted_reset="$(jq -r --arg r "$resource" '.[$r] // empty' "$STATE_FILE")"
 
             if (( remaining * 100 <= limit * 20 )); then
-              if [[ "$last_alerted_reset" != "$reset" ]]; then
+              if [[ "$resource" == "search" ]]; then
+                # Search quota resets every minute; alert once until it recovers above 20%.
+                was_alerted="$(jq -r '.search_low // false' "$STATE_FILE")"
+                should_alert=false
+                if [[ "$was_alerted" != "true" ]]; then
+                  should_alert=true
+                fi
+              else
+                # Core and GraphQL are tracked per reset window.
+                last_alerted_reset="$(jq -r --arg r "$resource" '.[$r] // empty' "$STATE_FILE")"
+                should_alert=false
+                if [[ "$last_alerted_reset" != "$reset" ]]; then
+                  should_alert=true
+                fi
+              fi
+
+              if [[ "$should_alert" == "true" ]]; then
                 jq --arg r "$resource" \\
                    --argjson remaining "$remaining" \\
                    --argjson limit "$limit" \\
@@ -86,10 +101,11 @@ jobs:
                    "$ALERTS_FILE" > "$RUNNER_TEMP/alerts-next.json"
                 mv "$RUNNER_TEMP/alerts-next.json" "$ALERTS_FILE"
               fi
-
-              jq --arg r "$resource" --arg reset "$reset" '.[$r] = $reset' \\
-                "$STATE_FILE" > "$RUNNER_TEMP/state-next.json"
-              mv "$RUNNER_TEMP/state-next.json" "$STATE_FILE"
+            else
+              if [[ "$resource" == "search" ]]; then
+                jq '.search_low = false' "$STATE_FILE" > "$RUNNER_TEMP/state-next.json"
+                mv "$RUNNER_TEMP/state-next.json" "$STATE_FILE"
+              fi
             fi
 
             echo "$resource quota: $remaining/$limit ($percent% remaining; reset epoch $reset)"
@@ -118,9 +134,22 @@ jobs:
 
             jq -e '.success == true and .emailSent == true' \\
               "$RUNNER_TEMP/email-response.json" >/dev/null
-            echo "Low-quota email alert sent."
+
+            # Commit alert state only after the email service confirms delivery.
+            while IFS= read -r resource; do
+              [[ -n "$resource" ]] || continue
+              if [[ "$resource" == "search" ]]; then
+                jq '.search_low = true' "$STATE_FILE" > "$RUNNER_TEMP/state-next.json"
+              else
+                reset="$(jq -r --arg r "$resource" '.[] | select(.resource == $r) | .reset' "$ALERTS_FILE")"
+                jq --arg r "$resource" --arg reset "$reset" '.[$r] = $reset' "$STATE_FILE" > "$RUNNER_TEMP/state-next.json"
+              fi
+              mv "$RUNNER_TEMP/state-next.json" "$STATE_FILE"
+            done < <(jq -r '.[].resource' "$ALERTS_FILE")
+
+            echo "Low-quota email alert sent and alert state saved."
           else
-            echo "No new low-quota alert. Each resource can alert once per reset window."
+            echo "No new low-quota alert. Each resource is deduplicated by its reset window or recovery."
           fi
 
       - name: Save alert state
