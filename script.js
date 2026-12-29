@@ -480,23 +480,17 @@ themeButton.addEventListener('click',()=>animateTheme(root.dataset.theme==='ligh
  let frame=0;
  function updateActive(){
   frame=0;
-  const contact=document.getElementById('contact');
-  const work=document.getElementById('work');
-  const activationLine=Math.max(125,Math.min(window.innerHeight*.28,250));
-  const contactRect=contact?.getBoundingClientRect();
-  const workRect=work?.getBoundingClientRect();
+  const activationLine=Math.max(120,Math.min(window.innerHeight*.3,260));
+  const currentSection=sections
+   .map(item=>({key:item.link.dataset.section,top:item.section.getBoundingClientRect().top}))
+   .filter(item=>item.top<=activationLine)
+   .reduce((latest,item)=>!latest||item.top>latest.top?item:latest,null);
   const pageHeight=Math.max(
    document.documentElement.scrollHeight,
    document.body?.scrollHeight||0
   );
   const atPageEnd=window.scrollY+window.innerHeight>=pageHeight-24;
-  if(atPageEnd||(contactRect&&contactRect.top<=activationLine)){
-   setActive('contact');
-  }else if(workRect&&workRect.top<=activationLine&&workRect.bottom>activationLine){
-   setActive('work');
-  }else{
-   setActive('about');
-  }
+  setActive(atPageEnd?'contact':(currentSection?.key||'about'));
  }
  function scheduleUpdate(){
   if(frame)return;
