@@ -1,0 +1,120 @@
+name: Daily repository backup
+
+on:
+  schedule:
+    # 00:00 Asia/Tehran (UTC+03:30)
+    - cron: "30 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-repository-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Create complete repository archive
+        id: archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAMP="$(TZ=Asia/Tehran date +'%Y-%m-%d_%H-%M-%S')"
+          COMMIT_SHORT="${GITHUB_SHA:0:7}"
+          ZIP_NAME="DigiCore-Webpage_${STAMP}_${COMMIT_SHORT}.zip"
+          ZIP_PATH="$RUNNER_TEMP/$ZIP_NAME"
+
+          # git archive includes every tracked path, including all Legecy snapshots.
+          git archive --format=zip --output="$ZIP_PATH" "$GITHUB_SHA"
+          test -s "$ZIP_PATH"
+
+          SHA256="$(sha256sum "$ZIP_PATH" | awk '{print $1}')"
+          echo "zip_path=$ZIP_PATH" >> "$GITHUB_OUTPUT"
+          echo "zip_name=$ZIP_NAME" >> "$GITHUB_OUTPUT"
+          echo "stamp=$STAMP" >> "$GITHUB_OUTPUT"
+          echo "commit_short=$COMMIT_SHORT" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          echo "size=$(stat -c '%s' "$ZIP_PATH")" >> "$GITHUB_OUTPUT"
+
+      - name: Upload and verify backup in Google Drive
+        env:
+          APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
+          APPS_SCRIPT_SECRET: ${{ secrets.APPS_SCRIPT_SECRET }}
+          BACKUP_PATH: ${{ steps.archive.outputs.zip_path }}
+          BACKUP_NAME: ${{ steps.archive.outputs.zip_name }}
+          BACKUP_STAMP: ${{ steps.archive.outputs.stamp }}
+          COMMIT_SHA: ${{ github.sha }}
+          EXPECTED_SHA256: ${{ steps.archive.outputs.sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ -z "$APPS_SCRIPT_URL" || -z "$APPS_SCRIPT_SECRET" ]]; then
+            echo "::error::APPS_SCRIPT_URL and APPS_SCRIPT_SECRET repository secrets must both be configured."
+            exit 1
+          fi
+
+          REQUEST_PATH="$RUNNER_TEMP/drive-request.json"
+          RESPONSE_PATH="$RUNNER_TEMP/drive-response.json"
+          BASE64_PATH="$RUNNER_TEMP/backup.zip.base64"
+          base64 -w 0 "$BACKUP_PATH" > "$BASE64_PATH"
+
+          jq -n \
+            --arg secret "$APPS_SCRIPT_SECRET" \
+            --arg fileName "$BACKUP_NAME" \
+            --rawfile fileBase64 "$BASE64_PATH" \
+            --arg sha256 "$EXPECTED_SHA256" \
+            --arg commitSha "$COMMIT_SHA" \
+            --arg timestamp "$BACKUP_STAMP" \
+            '{secret:$secret,fileName:$fileName,fileBase64:$fileBase64,sha256:$sha256,commitSha:$commitSha,timestamp:$timestamp}' \
+            > "$REQUEST_PATH"
+
+          # Apps Script ContentService redirects its response; -L follows that redirect.
+          curl --location --silent --show-error --fail-with-body \
+            --connect-timeout 20 --max-time 180 \
+            -H "Content-Type: application/json" \
+            --data-binary @"$REQUEST_PATH" \
+            "$APPS_SCRIPT_URL" \
+            --output "$RESPONSE_PATH"
+
+          if ! jq -e \
+            --arg expected "$EXPECTED_SHA256" \
+            --arg name "$BACKUP_NAME" \
+            '.success == true and .fileName == $name and ((.sha256 | ascii_downcase) == ($expected | ascii_downcase))' \
+            "$RESPONSE_PATH" >/dev/null; then
+            echo "::error::Google Drive did not confirm the expected file and SHA-256 checksum."
+            jq '{success,error,fileName,sha256}' "$RESPONSE_PATH" || true
+            exit 1
+          fi
+
+          echo "Google Drive backup verified: $BACKUP_NAME"
+          echo "Archive size: $(stat -c '%s' "$BACKUP_PATH") bytes"
+          echo "SHA-256: $EXPECTED_SHA256"
+
+      - name: Send backup to Telegram when configured
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          BACKUP_PATH: ${{ steps.archive.outputs.zip_path }}
+          BACKUP_NAME: ${{ steps.archive.outputs.zip_name }}
+          BACKUP_STAMP: ${{ steps.archive.outputs.stamp }}
+          COMMIT_SHORT: ${{ steps.archive.outputs.commit_short }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${TELEGRAM_BOT_TOKEN}" || -z "${TELEGRAM_CHANNEL_ID}" ]]; then
+            echo "Telegram delivery skipped; optional Telegram secrets are not configured."
+            exit 0
+          fi
+
+          curl --fail-with-body --silent --show-error --retry 2 \
+            -F "chat_id=${TELEGRAM_CHANNEL_ID}" \
+            -F "document=@${BACKUP_PATH};filename=${BACKUP_NAME}" \
+            -F "caption=DigiCore daily backup | ${BACKUP_STAMP} Tehran | commit ${COMMIT_SHORT}" \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument"
