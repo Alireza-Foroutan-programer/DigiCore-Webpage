@@ -796,7 +796,7 @@ html[dir="rtl"] .skill-meter-fill {
   padding: 24px;
   overflow-y: auto;
   background: rgba(5, 9, 20, .34);
-  -webkit-backdrop-filter: blur(7px) saturate(115%);
+  -webkit-backdrop-filter: blur(10px) saturate(125%);
   backdrop-filter: blur(7px) saturate(115%);
 }
 .site-search-overlay[hidden] { display: none !important; }
@@ -812,7 +812,7 @@ html[dir="rtl"] .skill-meter-fill {
   border: 1px solid var(--island-border);
   border-radius: 27px;
   box-shadow: 0 30px 100px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255,255,255,.07);
-  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(34px) saturate(180%);
   backdrop-filter: blur(28px) saturate(165%);
   animation: site-search-enter .22s cubic-bezier(.2,.72,.18,1) both;
 }
@@ -1037,7 +1037,7 @@ html[dir="rtl"] .site-search-form kbd { font-family: "DM Sans", sans-serif; }
     justify-content: stretch;
     padding: 0;
     background: rgba(5, 9, 20, .46);
-    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    -webkit-backdrop-filter: blur(20px) saturate(145%);
     backdrop-filter: blur(14px) saturate(120%);
   }
   .site-search-dialog {
@@ -1105,7 +1105,7 @@ body > #siteSearchOverlay[hidden] { display: none !important; }
     max-height: none;
     border-radius: 0;
     background: color-mix(in srgb, var(--panel) 20%, transparent);
-    -webkit-backdrop-filter: blur(24px) saturate(155%);
+    -webkit-backdrop-filter: blur(32px) saturate(185%);
     backdrop-filter: blur(24px) saturate(155%);
   }
 }
