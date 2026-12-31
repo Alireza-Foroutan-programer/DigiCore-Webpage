@@ -576,28 +576,3 @@ initializeLanguage();
   }, true);
   document.querySelectorAll('img').forEach(image => image.setAttribute('draggable', 'false'));
 })();
-
-
-/* Enforce the home-page copy restrictions in capture phase, including dynamically translated text. */
-(function enforceHomeCopyRestrictions(){
-  const isEditable = target => !!target?.closest?.('input, textarea, select, [contenteditable="true"]');
-  const stop = event => {
-    if (!isEditable(event.target)) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }
-  };
-  ['copy','cut','contextmenu','selectstart','dragstart'].forEach(type => {
-    document.addEventListener(type, stop, true);
-    window.addEventListener(type, stop, true);
-  });
-  document.addEventListener('keydown', event => {
-    if (isEditable(event.target)) return;
-    const key = String(event.key || '').toLowerCase();
-    if ((event.ctrlKey || event.metaKey) && ['a','c','x','s','u','p'].includes(key)) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }
-  }, true);
-  document.querySelectorAll('#top img').forEach(image => image.setAttribute('draggable','false'));
-})();
