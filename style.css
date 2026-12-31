@@ -1835,3 +1835,18 @@ body > #storeSearchOverlay { position:fixed;inset:0;z-index:2147483200;display:g
     border: 0;
   }
 }
+
+
+/* Island menu background blur on desktop, matching the search overlay treatment. */
+@media (min-width: 851px) {
+  body > #siteMenuOverlay {
+    background: rgba(5, 9, 20, .34) !important;
+    -webkit-backdrop-filter: blur(7px) saturate(115%) !important;
+    backdrop-filter: blur(7px) saturate(115%) !important;
+  }
+  body > #siteMenuOverlay .site-menu-dialog {
+    background: color-mix(in srgb, var(--panel) 83%, transparent) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(165%) !important;
+    backdrop-filter: blur(28px) saturate(165%) !important;
+  }
+}
