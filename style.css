@@ -1752,3 +1752,69 @@ body > #storeSearchOverlay { position:fixed;inset:0;z-index:2147483200;display:g
 @media (max-width: 380px) {
   .topbar { padding-inline: 10px !important; }
 }
+
+
+/* Light theme readability pass: strengthen text, borders, and control contrast. */
+:root[data-theme="light"]{
+  --bg:#f6f7fb;
+  --panel:#ffffff;
+  --panel2:#e9edf5;
+  --text:#111827;
+  --muted:#4b5568;
+  --line:rgba(25,39,65,.22);
+  --purple:#5944c7;
+  --teal:#08736b;
+  --shadow:0 20px 56px rgba(28,42,68,.10);
+}
+:root[data-theme="light"] .nav-links a,
+:root[data-theme="light"] .text-link,
+:root[data-theme="light"] footer a,
+:root[data-theme="light"] .contact-item{
+  color:#46536a;
+}
+:root[data-theme="light"] .nav-links a:hover,
+:root[data-theme="light"] .text-link:hover,
+:root[data-theme="light"] footer a:hover,
+:root[data-theme="light"] .contact-item:hover{
+  color:#111827;
+}
+:root[data-theme="light"] .eyebrow,
+:root[data-theme="light"] .section-kicker,
+:root[data-theme="light"] .tile-tag{
+  color:#08736b;
+}
+:root[data-theme="light"] .search-bar,
+:root[data-theme="light"] .icon-button,
+:root[data-theme="light"] .language-button,
+:root[data-theme="light"] .tile,
+:root[data-theme="light"] .contact-card{
+  border-color:rgba(25,39,65,.24);
+}
+:root[data-theme="light"] .search-bar input::placeholder{
+  color:#59667b;
+  opacity:1;
+}
+:root[data-theme="light"] .tile p,
+:root[data-theme="light"] .hero-subtitle,
+:root[data-theme="light"] .section-heading p,
+:root[data-theme="light"] .contact-heading>p,
+:root[data-theme="light"] .contact-card-copy small,
+:root[data-theme="light"] footer>span{
+  color:#4b5568;
+}
+:root[data-theme="light"] .meta-line{
+  background:rgba(25,39,65,.28);
+}
+:root[data-theme="light"] .contact-card-icon{
+  background:#e8edf5;
+  color:#08736b;
+}
+:root[data-theme="light"] .tile-link{
+  border-color:rgba(25,39,65,.24);
+  color:#08736b;
+}
+:root[data-theme="light"] .primary-button,
+:root[data-theme="light"] .search-bar button{
+  background:#5944c7;
+  color:#fff;
+}
