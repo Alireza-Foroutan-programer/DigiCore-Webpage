@@ -1818,3 +1818,20 @@ body > #storeSearchOverlay { position:fixed;inset:0;z-index:2147483200;display:g
   background:#5944c7;
   color:#fff;
 }
+
+
+/* Mobile island menu: match the site-search background blur and translucency. */
+@media (max-width: 850px) {
+  body > #siteMenuOverlay .site-menu-backdrop {
+    display: block !important;
+    background: rgba(5, 9, 20, .46) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(120%) !important;
+    backdrop-filter: blur(14px) saturate(120%) !important;
+  }
+  body > #siteMenuOverlay .site-menu-dialog {
+    background: color-mix(in srgb, var(--panel) 20%, transparent) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(155%) !important;
+    backdrop-filter: blur(24px) saturate(155%) !important;
+    border: 0;
+  }
+}
