@@ -548,3 +548,31 @@ async function initializeLanguage(){
 const savedTheme=localStorage.getItem('digicore-theme');
 applyTheme(savedTheme==='light'||savedTheme==='dark'?savedTheme:getAutomaticTheme());
 initializeLanguage();
+
+/* Basic client-side friction against casual copying and image saving. */
+(function protectSiteContent(){
+  const editable = target => !!target?.closest?.('input, textarea, [contenteditable="true"]');
+  document.addEventListener('contextmenu', event => {
+    if (!editable(event.target)) event.preventDefault();
+  }, true);
+  document.addEventListener('copy', event => {
+    if (!editable(event.target)) event.preventDefault();
+  }, true);
+  document.addEventListener('cut', event => {
+    if (!editable(event.target)) event.preventDefault();
+  }, true);
+  document.addEventListener('selectstart', event => {
+    if (!editable(event.target)) event.preventDefault();
+  }, true);
+  document.addEventListener('dragstart', event => {
+    if (event.target?.closest?.('img, svg')) event.preventDefault();
+  }, true);
+  document.addEventListener('keydown', event => {
+    if (editable(event.target)) return;
+    const key = String(event.key || '').toLowerCase();
+    if ((event.ctrlKey || event.metaKey) && ['c','x','s','u','p'].includes(key)) {
+      event.preventDefault();
+    }
+  }, true);
+  document.querySelectorAll('img').forEach(image => image.setAttribute('draggable', 'false'));
+})();
