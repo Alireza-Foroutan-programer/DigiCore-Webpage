@@ -1735,3 +1735,20 @@ body > #storeSearchOverlay { position:fixed;inset:0;z-index:2147483200;display:g
 .toolbar .language-button:hover .language-flag { transform:translateY(-1px); }
 @media(max-width:850px) { .toolbar .language-button { min-width:40px; padding-inline:7px; } }
 @media(prefers-reduced-motion:reduce) { .language-flag { transition:none; } }
+
+
+/* Move the desktop search control inward while keeping mobile edge spacing symmetric. */
+@media (min-width: 851px) {
+  html[dir="ltr"] .brand-island .search-launch { margin-inline-start: clamp(28px, 5vw, 76px); }
+  html[dir="rtl"] .brand-island .search-launch { margin-inline-end: clamp(28px, 5vw, 76px); }
+}
+@media (max-width: 850px) {
+  .brand-island .search-launch { margin: 0 !important; }
+  .topbar { padding-inline: 15px !important; }
+}
+@media (max-width: 600px) {
+  .topbar { padding-inline: 18px !important; }
+}
+@media (max-width: 380px) {
+  .topbar { padding-inline: 10px !important; }
+}

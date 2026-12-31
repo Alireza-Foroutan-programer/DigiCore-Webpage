@@ -132,7 +132,7 @@ function getAutomaticTheme(){
  const localHour=new Date().getHours();
  return localHour>=7&&localHour<19?'light':'dark';
 }
-function applyTheme(next){root.dataset.theme=next;themeButton.setAttribute('aria-label',next==='dark'?'Switch to light theme':'Switch to dark theme');themeButton.title=next==='dark'?'Light mode':'Dark mode';localStorage.setItem('digicore-theme',next)}
+function applyTheme(next){root.dataset.theme=next;themeButton.innerHTML=next==='light'?"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.7 8.7 0 1 0 20.2 15.4Z\"/></svg>":"<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42m-9.88 9.88-1.42 1.42\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/></svg>";themeButton.setAttribute('aria-label',next==='dark'?'Switch to light theme':'Switch to dark theme');themeButton.title=next==='dark'?'Light mode':'Dark mode';localStorage.setItem('digicore-theme',next)}
 function animateTheme(next){
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||!document.body.animate){applyTheme(next);return;}
  const oldBackground=getComputedStyle(root).getPropertyValue('--bg').trim();
