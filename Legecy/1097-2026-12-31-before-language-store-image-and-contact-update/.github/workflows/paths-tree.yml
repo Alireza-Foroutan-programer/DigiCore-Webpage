@@ -1,0 +1,59 @@
+name: Update Paths tree
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paths-tree-update
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Validate Paths tree generator syntax
+        run: python3 -m py_compile .github/scripts/generate_paths_tree.py
+
+  update:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out trusted main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Validate Paths tree generator syntax
+        run: python3 -m py_compile .github/scripts/generate_paths_tree.py
+
+      - name: Generate Paths tree.html from tracked repository paths
+        run: python3 .github/scripts/generate_paths_tree.py
+
+      - name: Commit refreshed Paths tree without triggering a workflow loop
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- "Paths tree.html"; then
+            echo "Paths tree metadata and structure are already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "Paths tree.html"
+          git commit -m "Update Paths tree [skip ci]"
+          git push origin HEAD:main
