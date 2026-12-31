@@ -61,7 +61,7 @@ html[dir=rtl] .contact-card-arrow{margin-left:0;margin-right:auto}
 .contact-icon{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .email-icon{color:#4d9cff}
 .telegram-icon{color:#32a9e8}
-.instagram-icon{color:#d66ac2}
+
 .icon-fill{fill:currentColor;stroke:none}
 html[dir=rtl] .contact-section{flex-direction:row-reverse}
 html[dir=rtl] .contact-methods{flex-direction:row-reverse}
@@ -1727,3 +1727,11 @@ body > #storeSearchOverlay { position:fixed;inset:0;z-index:2147483200;display:g
 @media(prefers-reduced-motion:reduce) {
   .store-search-island,.store-search-label { transition:none !important; }
 }
+
+
+/* Compact flag-only language switcher. */
+.toolbar .language-button { min-width:43px; display:inline-grid; place-items:center; padding-inline:8px; }
+.language-flag { display:inline-block; font-family:system-ui,sans-serif; font-size:23px; line-height:1; filter:saturate(.9); transition:transform .18s ease; }
+.toolbar .language-button:hover .language-flag { transform:translateY(-1px); }
+@media(max-width:850px) { .toolbar .language-button { min-width:40px; padding-inline:7px; } }
+@media(prefers-reduced-motion:reduce) { .language-flag { transition:none; } }

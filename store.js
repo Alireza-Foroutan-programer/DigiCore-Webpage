@@ -66,7 +66,7 @@
       input.placeholder = copy[next].storeSearchPlaceholder;
       input.setAttribute('aria-label', copy[next].storeSearchPlaceholder);
     }
-    if (languageButton) languageButton.textContent = next === 'fa' ? 'EN' : 'فا';
+    if (languageButton) { languageButton.innerHTML = next === 'fa' ? '<span class="language-flag" aria-hidden="true">🇮🇷</span>' : '<span class="language-flag" aria-hidden="true">🇺🇸</span>'; languageButton.setAttribute('aria-label', next === 'fa' ? 'تغییر زبان' : 'Switch language'); languageButton.title = next === 'fa' ? 'تغییر زبان' : 'Switch language'; }
     document.title = next === 'fa' ? 'فروشگاه DigiCore' : 'DigiCore Store';
     if (persist) localStorage.setItem('digicore-language', next);
   }
