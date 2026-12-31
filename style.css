@@ -1850,3 +1850,61 @@ body > #storeSearchOverlay { position:fixed;inset:0;z-index:2147483200;display:g
     backdrop-filter: blur(28px) saturate(165%) !important;
   }
 }
+
+
+/* Final bilingual search-control sizing and stronger island-menu glass effect. */
+.search-launch {
+  box-sizing: border-box;
+  flex: 0 0 112px;
+  width: 112px;
+  min-width: 112px;
+  max-width: 112px;
+  min-height: 42px;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+.search-launch span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 850px) {
+  .search-launch {
+    flex: 0 0 42px;
+    width: 42px;
+    min-width: 42px;
+    max-width: 42px;
+    min-height: 42px;
+    padding: 0;
+  }
+}
+@media (max-width: 380px) {
+  .search-launch {
+    flex-basis: 38px;
+    width: 38px;
+    min-width: 38px;
+    max-width: 38px;
+    min-height: 38px;
+  }
+}
+
+/* Increase mobile blur noticeably and desktop blur slightly. */
+@media (max-width: 850px) {
+  body > #siteMenuOverlay .site-menu-backdrop {
+    -webkit-backdrop-filter: blur(20px) saturate(135%) !important;
+    backdrop-filter: blur(20px) saturate(135%) !important;
+  }
+  body > #siteMenuOverlay .site-menu-dialog {
+    -webkit-backdrop-filter: blur(34px) saturate(175%) !important;
+    backdrop-filter: blur(34px) saturate(175%) !important;
+  }
+}
+@media (min-width: 851px) {
+  body > #siteMenuOverlay {
+    -webkit-backdrop-filter: blur(9px) saturate(125%) !important;
+    backdrop-filter: blur(9px) saturate(125%) !important;
+  }
+  body > #siteMenuOverlay .site-menu-dialog {
+    -webkit-backdrop-filter: blur(32px) saturate(175%) !important;
+    backdrop-filter: blur(32px) saturate(175%) !important;
+  }
+}
