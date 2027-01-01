@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Encrypted Notion API relay for the notion-relay workflow.
+"""Encrypted API relay (Notion, OpenRouter) for the notion-relay workflow.
 
 The request comes from the workflow_dispatch input and the response leaves as
 an artifact. Both are encrypted with a key derived from the NOTION_TOKEN
@@ -14,10 +14,13 @@ import json
 import os
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 NOTION_VERSION = "2022-06-28"
 ALLOWED_METHODS = {"GET", "POST", "PATCH", "DELETE"}
+ALLOWED_DIRECT_HOSTS = {"api.notion.com", "openrouter.ai"}
+BLOCKED_REQUEST_HEADERS = {"host", "content-length", "connection", "transfer-encoding"}
 
 
 def derive_key(token):
@@ -54,23 +57,35 @@ def run_request(token, req):
     path = str(req.get("path", ""))
     if method not in ALLOWED_METHODS:
         return {"ok": False, "status": 0, "error": "method not allowed"}
-    if not path.startswith("/v1/") or "://" in path:
-        return {"ok": False, "status": 0, "error": "path must start with /v1/"}
 
     headers = {
-        "Authorization": "Bearer " + token,
         "Notion-Version": req.get("notion_version", NOTION_VERSION),
         "Accept": "application/json",
         "User-Agent": "openbot-notion-relay",
     }
+    if path.startswith("https://"):
+        parts = urllib.parse.urlsplit(path)
+        if parts.scheme != "https" or parts.hostname not in ALLOWED_DIRECT_HOSTS:
+            return {"ok": False, "status": 0, "error": "host not allowed"}
+        url = path
+    elif path.startswith("/v1/") and "://" not in path:
+        headers["Authorization"] = "Bearer " + token
+        url = "https://api.notion.com" + path
+    else:
+        return {"ok": False, "status": 0, "error": "path must start with /v1/"}
+
+    extra = req.get("headers") or {}
+    if isinstance(extra, dict):
+        for name, value in extra.items():
+            if isinstance(name, str) and isinstance(value, str) and name.lower() not in BLOCKED_REQUEST_HEADERS:
+                headers[name] = value
+
     data = None
     if req.get("body") is not None:
         data = json.dumps(req["body"]).encode("utf-8")
         headers["Content-Type"] = "application/json"
 
-    request = urllib.request.Request(
-        "https://api.notion.com" + path, data=data, headers=headers, method=method
-    )
+    request = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
         with urllib.request.urlopen(request, timeout=60) as resp:
             status = resp.status
