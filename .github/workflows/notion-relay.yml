@@ -1,0 +1,41 @@
+name: Notion relay
+
+on:
+  workflow_dispatch:
+    inputs:
+      payload:
+        description: Encrypted relay payload
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notion-relay
+  cancel-in-progress: false
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout relay script
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+
+      - name: Run Notion API request
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          RELAY_PAYLOAD: ${{ inputs.payload }}
+        run: python3 .github/scripts/notion_relay.py
+
+      - name: Upload encrypted result
+        uses: actions/upload-artifact@v4
+        with:
+          name: relay-result
+          path: relay-result.bin
+          retention-days: 1
+          if-no-files-found: error
